@@ -234,6 +234,15 @@ It may use:
 Feature	Simple explanation
 Query optimization	Database finds an efficient way to execute SQL
 Query folding	Pushes supported transformations back to the source database
+Without Query Folding:
+1. ETL tool downloads all 1 million records.
+2. ETL tool filters Chennai employees.
+3. Loads the filtered records into the target.
+
+With Query Folding:
+1. ETL tool sends the filter condition to MySQL.
+2. MySQL filters the records.
+3. Only Chennai employees are transferred to the ETL tool.
 Materialized views	Stores the result of a query for faster reuse
 Indexes	Helps locate data faster where supported
 Partition pruning	Reads only relevant data partitions
