@@ -1,0 +1,253 @@
+### Theory
+
+➡️ Currently, the org only has a database the product, and running these heavy analytical queries runs the risk breaking the transactional database for the product.
+
+➡️ Thus, you decide to replicate the data on an database designed specifically for analytics to power these heavy queries while not risking the production transactions database.
+
+➡️ You build an ETL pipeline to replicate data from the <u>**transactional**</u> database to the <u>**analytical**</u> database, including some data transformations to make it easier to use.
+============================================
+1 tool for ingestion/transformation
+I tool for database
+1 tool for data warehouse
+1 tool for datalake
+1 tool for orchestration
+1 tool tor comm
+1 tool for governance 
+-> one lake (fabric) by Microsoft
+Warehouse -> datamart1 (HR) + datamart2(finance) +datamart3(logistics) + datamart4(sales)
+Data lakes are stored in binary
+Database - row format
+Datawarehouse - column format
+==============================================
+ETL Tools in market
+Comercial tool
+Ab initio
+Informatica (power center ->iisc
+Talend
+Oracle -> oracle data integrator
+Microsoft ->mssis
+Ibm -> ibm data stage
+Alteryx
+Fivetran
+Matilion
+
+OS
+
+Apache nifi
+Talend open studio
+pentaho
+Abt
+
+Cloud based 
+Glue ->AWS
+Dataflow->GCP
+ADF ->Azure
+
+Custom ETL Tool
+
+Databases were made for writing data into them / Storing data into them. But they were not good in reading the data
+- It’s Difficult to use databases (OLTP) in analytics
+- To solve this problem, a new concept was introduced called Data warehouses.
+    - Data warehouses were made to make reading of data quick and easy due to which we can answer analytical questions easily
+    - OLAP Systems
+        - Online <u>**Analytical**</u> Processing
+    - Called first-generation analytic platforms
+    - data warehouses were built with a focus on efficient read operations. The key to their
+    faster and more efficient reads
+        
+        !Now, since all the column data is placed side by side, doing aggregation is easy hence analytics is easy
+        
+        Now, since all the column data is placed side by side, doing aggregation is easy hence analytics is easy
+        
+
+    - Databases are good to store data
+    - Datawarehouses are good to read data
+===================================================================================================
+How to choose ETL
+# How companies choose a tool (1)
+
+### Tools themselves
+
+- The pricing model should be affordable.
+    - Based on your current load + 50% more "load" (just 1.5x the data sources & data volume to get an estimate)
+- Self-hosting option is available
+    - To get off the ground quickly before switching to a managed service.
+- Onboarding time for a new Developer should be 1-2 days max.
+- Testing & versioning should be available for the extract & load pipelines.
+- The tool should be able to run its pipelines against different environments
+    - Dev , UAT, Prod
+- The tool should be GDPR-compliant (EU)
+- The tool should be deployable into your company's secured internal network.
+- The tools need to be able to modify data to remove/mask/... personally identifiable information (PII) securely.
+
+### Tool Environment
+
+- The tool should have a good network,
+    - Forums, Consultants, implementation partners etc
+    - The tool should have a strong community (e.g., on Slack, Forums, Reddit/Stackoverflow).
+- The tool should have robust documentation.
+    - Guides
+    - examples of implementations on the internet
+    - APIs
+- The tool should have decent general support getting feedback within an hour.
+
+### Connectors
+
+- A broad connector library (100+).
+- Ability to source data from your production database.
+- Ability to target your analytics **data warehouse**.
+- Ability to target common **data lakes** (AWS S3,...)
+- Ability to build a connector yourself with some **SDK**.
+- Connector library needs to continue to grow. (1-2 new connectors should be added each month)
+- Ability to upgrade to paid support to fix connector bugs faster than one week.
+
+             
+===========================================================================================
+Problem 1: Tight Coupling with Upstream Physical Data Models
+* Tools such as Stitch, Fivetran, and Informatica can replicate source tables directly into the raw data area.
+* This can tightly couple the data warehouse to the physical data models of upstream systems.
+* When the source database changes its schema, table structure, or column names, downstream transformations may break.
+* This creates maintenance challenges.
+Solution: Introduce a decoupled data model between source ingestion and business transformations.
+
+Problem 2: Additional Data Movement and Egress Costs
+* Data is extracted from the warehouse and brought into an external ETL transformation engine.
+* The ETL engine performs transformations.
+* Transformed data is then sent back to the warehouse.
+* This additional data movement can introduce network costs, latency, and infrastructure overhead. 
+Solution: Perform transformations inside the warehouse whenever practical.
+Note: Egress charges depend on the source, destination, cloud provider, and region. Not every data transfer incurs egress fees.
+
+Problem 3: Not Leveraging Data Warehouse Compute Capabilities
+* Modern data warehouses provide powerful distributed computing capabilities.
+* External ETL tools may perform transformations using their own compute infrastructure.
+* This can result in underutilization of warehouse compute resources.
+* You may end up paying for two separate processing environments. 
+Solution: Use the warehouse's native compute engine for suitable transformations.
+
+Problem 4: Transformation Should Be Decoupled from Input Sources
+* Transformation logic should not depend heavily on a particular source system.
+* It should also avoid unnecessary dependency on a particular ingestion tool.
+* Source systems may change, but business transformation logic should remain reusable wherever possible. 
+Solution: Build modular, reusable transformation pipelines using standardized data structures and schemas.
+
+Problem 5: Prefer Native SQL for Transformations
+* Prefer native SQL for transformations inside relational databases and data warehouses.
+* SQL allows the database engine to optimize query execution.
+* It can leverage: Query optimization, Query folding (where supported),Materialized views, Indexes (where supported), Partition pruning, Parallel query execution 
+Solution: Use SQL and tools such as dbt to manage warehouse transformations.
+
+
+Problem 1: Tight coupling with upstream physical data models
+Simple meaning: Your data warehouse depends too much on the source database's table structure.
+Imagine your source MySQL database has this table:
+Source table: inverter_data
+inverter_id	power_value	created_time
+INV001	120	10:00
+INV002	150	10:01
+Fivetran copies this table directly into your warehouse.
+Now, your source application changes power_value to active_power.
+Problem
+Your downstream SQL transformation may fail because it still expects power_value.
+Solution: Introduce a decoupled data model.
+Instead of allowing every transformation to depend directly on the source structure, create a standardized intermediate model.
+For example:
+* Source column: power_value
+* Standardized column: active_power_kw  
+Even if the source system changes, you only need to update the source-to-standardized mapping.
+Remember: Separate the source database structure from your business transformation logic.
+
+Problem 2: Additional data movement and egress costs
+Simple meaning: Moving data repeatedly between different systems costs time and potentially money.
+Imagine this architecture:
+Data Warehouse
+Raw solar data
+External ETL Tool
+Extract data and transform it
+Data Warehouse
+Load transformed data again
+You are moving data:
+1. Warehouse → ETL tool.
+2. ETL tool → Warehouse.
+This can increase network transfer costs, processing time and infrastructure overhead.
+Solution: Transform data inside the warehouse whenever practical.
+For example, use Snowflake SQL or Redshift SQL to calculate daily solar generation without moving the data outside.
+Remember: Avoid unnecessary data movement.
+
+Problem 3: Not leveraging data warehouse compute capabilities
+Simple meaning: You are paying for the warehouse's processing power but not using it effectively.
+Imagine:
+* Snowflake has its own computing resources.
+* Informatica also has its own computing resources.If Informatica performs all transformations externally, you are using two separate processing environments.
+External ETL approach
+Snowflake Stores data
+Informatica Transforms data
+
+Two processing environments
+Warehouse-native approach
+Snowflake
+Stores and transforms data using its compute engine
+Solution: Use the warehouse's own compute engine for suitable transformations.
+For example:
+SELECT
+    inverter_id,
+    SUM(power_generation) AS daily_generation
+FROM inverter_data
+GROUP BY inverter_id;
+Snowflake or Redshift executes this query using its own compute resources.
+Remember: Use the processing power you are already paying for.
+
+Problem 4: Transformation should be decoupled from input sources
+Simple meaning: Business logic should not depend on where the data comes from.
+Imagine your solar company receives data from: SolisCloud API, Solar loggers, MySQL database, Another inverter manufacturer's API
+Each source may have a different structure.
+For example:
+Source	Power column
+SolisCloud	power
+Logger API	active_power
+MySQL	power_value
+But your business requirement is the same:
+Calculate total daily solar generation.
+Instead of writing separate business logic for every source, standardize the data first.SolisCloud,Logger API,MySQL
+Standardized Data Model
+inverter_id | active_power | timestamp
+Reusable Business Transformations
+Daily generation, monthly generation, performance analysis
+Now, if you change from SolisCloud to another API, your daily generation calculation does not need to change.
+Solution: Build reusable and modular transformations.
+Remember: Change the data source without rewriting your business logic.
+
+Problem 5: Prefer native SQL for transformations
+Simple meaning: If your data is already inside a SQL data warehouse, use SQL to transform it whenever practical.
+For example, suppose you want to calculate monthly solar generation.
+You can write:
+SELECT
+    inverter_id,
+    DATE_TRUNC('MONTH', reading_time) AS month,
+    SUM(generation_kwh) AS monthly_generation
+FROM inverter_data
+GROUP BY
+    inverter_id,
+    DATE_TRUNC('MONTH', reading_time);
+The database engine can optimize the execution.
+It may use:
+Feature	Simple explanation
+Query optimization	Database finds an efficient way to execute SQL
+Query folding	Pushes supported transformations back to the source database
+Materialized views	Stores the result of a query for faster reuse
+Indexes	Helps locate data faster where supported
+Partition pruning	Reads only relevant data partitions
+Parallel execution	Multiple compute resources process data simultaneously
+Solution: Use SQL and tools like dbt to manage transformations.
+============================================================================
+
+ETL ->SS(10 mill) -Transform (clean) - TS(5 million) previous storage cost high
+
+ELT ->SS(10 mill) -Transform (clean) - TS(5 million) previous storage cost negligible
+
+Companies moved to ELT  
+
+New Tool -> DBT
+
+
+
