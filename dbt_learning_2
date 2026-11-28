@@ -1,0 +1,227 @@
+# Problems with ETL (1)
+
+The reason we had ETL before was because storage, particularly cloud storage, was expensive, so you had to limit the data you were writing in your warehouse to keep costs down.
+
+So, companies used to Clean/Transform their data and then push it to data storage, mostly warehouses.
+
+➡️ Upside?
+
+There were loads of benefits for this, the data models were usually well defined, and things were built properly by necessity.
+
+➡️ Downsides?
+
+The downside was that it was hard to add new fields or columns after the fact since you likely would have got rid of the original data.
+
+Second downside was that people had to know what they want when adding in a new data source; it had to be a well-defined request, not just "I want data from this API."
+
+Then came the cheap-storage era, and suddenly you get ELT.
+
+You extract the raw data from the source and dump it into your Datalake/DWH without cleaning/transforming it.
+
+➡️ Upsides?
+
+You can chop and change schemas at will since the source data always exists.
+
+➡️ Downsides?
+
+There is less focus on data modelling since everyone is just dumping data into the warehouse, because storage is cheap.
+
+Due to this, every company started pushing uncleaned data into warehouses, now the data transformation/modeling process has slowly shifted into the hands of analysts. Earlier, data engineers used to provide us with clean/transformed data.
+
+And hence, companies like
+
+dbt Labs
+
+grew exponentially.
+
+---
+
+---
+
+Here are the major problems with legacy ETL tools that DBT is trying to tap into & create a market for:
+
+1️⃣ The common stitch/fivetran/Talend pattern of copying all tables into your raw area and then transforming them into staging & load has a big problem with tightly coupling your data warehouse to the physical models of upstream systems.
+
+This is a bad pattern that leads to huge maintenance challenges down the road.
+
+2️⃣ In Legacy tools, to perform “Transformation”, you need to bring data out of the data warehouse into the ETL Tool. Then, transformed data is sent back to the warehouse, which charges egress fees
+
+3️⃣ You can’t use data warehouse’s compute capabilities if you are doing ETL in third party tools
+=================================================================
+  ## ETL
+
+- 1MB harddrive - 1960 - 1M dollars
+    - You had to save space
+    - Due to this transformation used to happen outside the database (in **`staging area`**) and then load the data into final destination
+    - Not scalable
+        - If schema changes→ big pain
+
+**`T is before the loading of data into db`** ( T means raw unclean data’s transformation into clean data)
+
+## ELT
+
+- Cost of storage and computation has decreased
+    - 1GB - 2 cents
+    - Due to this, no harm in loading the data into databases and do transformation inside the databases (BigQuery etc)
+
+**`T is after the loading of data into db`**
+  ====================================================================
+  ### ETL Benefits
+
+- ETL isn’t dead. Its just changing.
+- ETL was big when in-memory processing make sense bcz storage was expensive
+    
+    Costs nowadays
+    
+- Can be much lower in latency. 2-3s is easy whereas 5mins can be difficult for ELT
+- Provides much more flexibility in writing transforms
+- GUI Driven tools are simple and easier for low skilled devs
+- Use case: Synchronise multiple org’s data from several sources
+    - ETL works to transform your data into destination before creatign model
+- ETL enables faster data analysis process since they have transformed data in wh
+    - If you want output from a new source ASAP
+- Compliance is another critical advantage of ETL
+    - Firms governed by GDPR, HIPPA, CCPA frequently need to erase, encrypt data
+- If majority of data is jsons/xmls ( unstructured data ), ETL makes more sense
+    
+    Structured/ Semi Structured/ Unstructured Data
+  ###
+
+  ### ELT Benefits
+
+- It leverage warehouse for scaling up the performance
+    - Downside is it’s hard to scale datawarehouses with kubernetes
+- You care about historisation
+    - It keeps raw data for investigation
+        - How it was done in ETL cases was companies use to store files & used products like Athena, Presto to query the files if needed
+- If you need to correct previously generated outputs
+- If your business requirement are constantly changing
+- It can use the EL services like Fivetran/Stitch to handle EL and do the transformation in different tool ,lets say dbt
+- Requires less skill to build
+    - SQL vs Python
+- Faster to build than a python/ruby solu# Bonus Read: Software Industry vs Data Industry (1)
+
+- We have been using softwares for a very long time. `The software industry uses nearly all of the best practices` associated with each & every stage of the software development lifecycle. You name it, team collaboration? version control? integration with third-party tools? documentation? testing? CI/CD?
+
+- It's already there.
+
+But let's consider the analytics domain for a while.
+
+❌ Have you ever been able to collaborate on the dashboarding process? Like, can two people work on the same dashboard at the same time? NO
+
+❌ Can you get automated documentation of your pipelines/dashboards?NO
+
+❌ Can you version control your SQL queries/dashboards?NO
+
+❌ Can you automate the testing of your pipelines/dashboards?NO
+
+- The "Analytics industry" has been craving the best practices of the "Software Industry" for a long time.
+- Analytics workflows don't have end-to-end version control, documentation, testing, CI/CD, and lineage all on one single platform. Analytics folks have to use different tools for different features.
+- Sure, there are ways to use stored procedures, save dashboard's xml/json files in git, and other hacky ways to save your work and collaborate (to some extent), but these aren't production-ready solutions.tion
+  ================================================
+  # dbt introduction (1)
+
+- **Data Build Tool**
+- Low Code SQL Pipeline
+
+### What is dbt
+
+- dbt is <u>**T**</u> of the ELT/ETL Process
+- With dbt, users can write SQL queries to <u>**transform**</u> data and the queries can be <u>**automated**</u>
+- Specifically designed for <u>**modern data stack**</u>
+- dbT allows us to transform the data loaded into warehouse with SQL select statements
+    - With Additional features like Modularity, testing, **Version Control**, Alerts, Logging, Documents Create different environments and creating a pipeline
+
+!Untitled
+
+### dbt Products?
+
+- dbt Cloud
+    - cloud based → free for basic usage, paid for premium
+- dbt Core
+    - python package → free
+    - interact via command line
+=====================================
+  # dbt Competitors (1)
+
+- dataform by Google
+    - https://cloud.google.com/dataform?hl=en
+- SQLMesh
+    - https://sqlmesh.com/
+========================================
+Terminal 101
+What it does                Command      Example
+Show current directory      pwd          pwd
+Move up one level           cd ..        cd ..
+Go to home directory        cd ~         cd ~
+Create empty file           touch        touch app.py
+Open file/folder            open         open .
+Copy file                   cp           cp a.txt b.txt
+Move/rename file            mv           mv a.txt folder/
+Delete file                 rm           rm a.txt
+Delete folder               rm -r        rm -r folder
+Create folder               mkdir        mkdir data
+Remove empty folder         rmdir        rmdir data
+Print file content          cat          cat file.txt
+Scroll file                 less         less big.log
+Find files                  find         find . -name "*.csv"
+Search text                 grep         grep "error" log.txt
+Change permissions          chmod        chmod +x script.sh
+Clear terminal              clear        clear
+Show past commands          history      history
+Show processes              ps           ps aux
+Kill process                kill         kill 1234
+
+  # dbt-core Setup
+
+```bash
+step1: python3.11 -m venv venv && source venv/bin/activate
+
+step2: pip install dbt-snowflake
+
+step3: dbt init
+
+step4: Enter a name for your project (letters, digits, underscore): testdbtprok
+
+step5: Which database would you like to use?
+[1] snowflake
+
+step6: account (https://<this_value>.snowflakecomputing.com): ksglzxt-ov66268
+
+step7: user (dev username): SURAJ12345
+
+step8: Desired authentication type option (enter a number): 2
+
+step9: new terminal tab
+
+step10: cd testdbtprok 
+
+step11: openssl genrsa -out rsa_key.pem 2048
+openssl rsa -in rsa_key.pem -pubout -out rsa_key.pub
+
+step12: Run as ACCOUNTADMIN (in snowflake)
+ALTER USER SURAJ12345 SET RSA_PUBLIC_KEY='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlg0WiSseLWIvd2rBLDYF
+wiNaNnHWEjrxKYGo6LZzg22URAsODepZ6OQdrVJdyXIHUobDx9Mx5L1NSgDuNBFj
+y1GkgifWBy5SIaO+CRh6Z4wcHyAoKinIHucv0i9/W0Ik4dZfMYgLy7VJMsKY5ru+
+JBXDevgA56QepKKC9iZ+6RNv7Upcpsrw90RdDaLsEqzO27TCB1192ztgfDkWDCTP
+Bi9FyZhULmtg6ldcmDUmBK7GK7j4STRKPbRG8gBEKGb6+1u/joVGzOZT8uAPrAsv
+YA+PGeZYUR0dfTYHnmcm/ayp6rV9MW5aiPZ47jnH33ngQ8UAIsXf6QhfmI1RDIFm
+ZwIDAQAB';
+
+step13: private_key_path (path/to/private.key): ./testdbtprok/rsa_key.pem
+
+step14: role (dev role): ACCOUNTADMIN
+step15: warehouse (warehouse name): COMPUTE_WH
+step16: database (default database that dbt will build objects in): testdbtt
+step17: schema (default schema that dbt will build objects in): testdbtschemaa
+
+step18: (venv) seal@Sahil97s-MacBook-Air fd % dbt debug
+```
+
+```python
+openssl genrsa -out rsa_key.pem 2048
+openssl rsa -in rsa_key.pem -pubout -out rsa_key.pub
+```
+  ===============================================================================================
+
+4️⃣ All the transformations should be done in Native SQL since it is preferred by Databases, Data warehouses & you can leverage query folding, materialization, etc. But some of the ETL tool's transformations aren't SQL friendly which can't be exported as SQL script
