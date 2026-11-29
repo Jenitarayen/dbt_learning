@@ -1,0 +1,140 @@
+
+1.What is the core issue with copying all source tables into a raw layer before transformation?
+High latency only
+Tight coupling with upstream schemas correct
+Lack of connectors
+No version control
+
+2.Why is moving data out of a data warehouse for transformation inefficient?
+
+Schema mismatch
+Data duplication
+Egress cost and latency correct
+Query complexity
+
+3.Which approach best utilizes a data warehouse's compute capabilities?
+
+Transformations inside ETL tool
+External Python scripts
+Native SQL transformations inside warehouse correct
+Excel preprocessing
+
+4.What is the recommended architectural principle for transformations?
+
+Tight coupling with sources
+Centralized ETL engine processing
+Decoupling transformation from ingestion correct
+Avoid staging layers
+
+5.Which system is optimized for transactional workloads?
+
+Data Warehouse
+Data Lake
+OLTP database correct
+Lakehouse
+
+6.Which system is optimized for analytical queries and reporting?
+
+OLTP
+OLAP / Data Warehouse correct
+Redis
+Kafka
+
+7.What is the biggest advantage of ELT over traditional ETL?
+
+Less storage usage
+Transformations happen before loading
+Leverages data warehouse compute correct
+Eliminates need for SQL
+
+8.What is the primary goal of a Lakehouse architecture?
+
+Replace ETL tools entirely
+Combine OLTP systems with APIs
+Merge benefits of Data Lake and Data Warehouse correct
+Eliminate SQL usage
+
+9.Which of the following is NOT a good ETL tool selection criterion?
+
+Strong community and support
+GDPR compliance
+Fancy UI animations correct
+Multi-environment deployment (Dev/UAT/Prod)
+
+10.Why are SQL-based transformations preferred over tool-based logic?
+
+Easier UI usage
+Vendor lock-in
+Better optimization (query folding pushdown) correct
+Requires less compute always
+
+
+
+1.What is the first step in setting up a project in dbt Cloud?
+
+Create models
+Connect Git repository correct
+Write SQL
+Run dbt run
+
+2.Which file stores project-level configurations in dbt?
+
+profiles.yml
+dbt_project.yml correct
+packages.yml
+schema.yml
+
+3.Where are database credentials stored in dbt Cloud?
+
+dbt_project.yml
+profiles.yml (managed internally) correct
+schema.yml
+models.sql
+
+4.What does dbt run do?
+
+Tests models
+Builds models correct
+Seeds data
+Generates docs
+
+5.YAML is primarily used in dbt for?
+
+Writing SQL queries
+Defining metadata correct
+Running pipelines
+Data storage
+
+6.Which syntax is correct in YAML?
+{key:value}
+key = value
+key: value correct
+key -> value
+
+7.What does indentation represent in YAML?
+
+Comments
+Data types
+Hierarchy/structure correct
+Execution order
+
+8.JSON structure is based on?
+
+Key-value pairs correct
+Rows & columns
+Tags
+Functions
+
+9.Which is valid JSON?
+
+{name: "John"}
+{"name": "John"} correct
+John
+name = John
+
+10.XML uses what to define data?
+
+Key-value pairs
+Indentation
+Tags correct
+Columns
