@@ -58,3 +58,76 @@
 {{i}}
 {% endfor %}
 ```
+# More on Jinja
+
+### Dbt Specific Jinja Functions
+
+```
+Use ******compile********* not preview
+
+inbuild jinja functions
+https://docs.getdbt.com/reference/dbt-jinja-functions
+
+'{{invocation_id}}'
+-- These are useful for audit table
+
+UTILS FUNCTION
+--Get all values of column in table
+{% set c = dbt_utils.get_column_values(source("sahil's sources","dim_payments"),'payment_method') %}
+{{c}}
+
+ADAPTER FUNCTION
+--Get all columns of table
+{% set columns = adapter.get_columns_in_relation(source("sahil's sources", "dim_payments")) %}
+{{columns}}
+
+-------Want column name one by one? 
+{% for i in columns -%}
+    {{i.column}}
+{% endfor %}
+
+```
+create or replace table sales_data (
+    order_id       number,
+    payment_mode   varchar(20),
+    sales          number(12,2)
+);
+
+insert into sales_data (order_id, payment_mode, sales) values
+(1,  'UPI',     1002),
+(2,  'CASH',    30),
+(3,  'CC',      40404),
+(4,  'DC',      5405),
+(5,  'VOUCHER', 10),
+(6,  'DC',      10387.5),
+(7,  'VOUCHER', 10726.6),
+(8,  'CC',      11065.7),
+(9,  'CASH',    11404.8),
+(10, 'DC',      11743.9),
+(11, 'VOUCHER', 12083),
+(12, 'CASH',    12422.1),
+(13, 'CC',      12761.2);
+
+-- SQL Way
+
+select
+order_id,
+sum(case when payment_mode = 'CASH' then sales end) as cash_amount,
+sum(case when payment_mode = 'UPI' then sales end) as upi_amount,
+sum(case when payment_mode = 'CC' then sales end) as cc_amount,
+sum(sales) as total_amount
+from {{source("sahil's sources","dim_payments")}}
+group by 1
+
+-- But, what if new methods are added, upi, cash, amazon coupon
+    -- You will need to write couple of lines, copy paste your code
+
+-- DBT Way of using variables, for loops
+{% set payment_modes=dbt_utils.get_column_values(source("sahil's sources",'table name'),'col name') %} 
+SELECT
+{% for i in payment_modes %}
+SUM(CASE WHEN PAYMENT_MODE='{{i}}' THEN SALES END) AS {{i}}_sales,
+{% endfor %}
+FROM {{source("sahil's sources",'PAYMENT_MODES')}}
+
+
