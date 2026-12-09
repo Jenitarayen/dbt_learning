@@ -1,0 +1,14 @@
+
+name: "my_new_project"
+version: "1.0.0"
+config-version: 2
+profile: "ecommerce_dbt"
+model-paths: ["models"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+models:
+  my_new_project:
+      +materialized: table
