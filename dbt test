@@ -1,0 +1,86 @@
+# Tests (1)
+
+### Examples
+
+- values in column should be unique
+- values in column should be non null
+- values in column should be either Male or Female
+- values in email column should be actual email ids
+- values in phone column should be actual phone numbers
+- values in cost column should not be >1000000
+- column should be there in model
+
+### Testing in dbt
+
+- Using inbuilt native Tests
+    - <u>**First, build your model then run test on the model built**</u>
+    - not_null
+    - unique
+    - accepted_values
+    - relationships(reference)
+    
+    ### Practicle
+    
+- They start with {% test name() %}
+
+
+...add age as well
+CREATE OR REPLACE TABLE DB_ECOMM.SC_ECOMM.test_table (
+    orderid STRING,
+    Name String,
+    Gender String,
+    sales_amount NUMBER,
+    email String,
+    phone String,
+    DOB date
+);
+
+
+INSERT INTO DB_ECOMM.SC_ECOMM.test_table (orderid, name,gender,sales_amount,email,phone,DOB) VALUES
+(1,'Sahil','Male',100,'officialhksahil@gmail.com','9682537777','03/09/1997')
+-- (1,'Rahul','X',900,'officialhksmail.com','96825377','03/09/1987')
+
+select * from DB_ECOMM.SC_ECOMM.test_table
+
+update DB_ECOMM.SC_ECOMM.test_table
+SET Gender='Female'
+WHERE NAME='Rahul'
+
+DELETE FROM DB_ECOMM.SC_ECOMM.test_table
+
+- Test uniqueness if no primary key
+    - "country_code || '-' || order_id”
+- Writing Custom Tests
+    - You write select statements that return rows that would break assumptions about your model
+    - These select statement tests you will save in your tests folder if its a singular test or in tests/generic if its a generic test
+        - Singular tests
+            - hardcoded with model name
+        - Generic tests
+            - parameterized test can be applied to any model
+- Using third party for testing
+    - dbt-great-expectations
+
+### Example
+
+### Singular Test Example
+CREATE OR REPLACE TABLE DB_ECOMM.SC_ECOMM.mktg_table (
+channel string,
+spend int,
+impressions int
+);
+
+INSERT INTO DB_ECOMM.SC_ECOMM.mktg_table (channel,spend,impressions) VALUES
+('fb',100,200),
+('insta',10000,30);
+
+select * from DB_ECOMM.SC_ECOMM.mktg_table
+### Generic Test Example
+
+- generic tests lives in test > generic folder
+- These won’t run using dbt test ( dbt test only runs singular tests)
+- They start with {% test name() %}
+# dbt Documentations (1)
+
+- use description to customise models
+- dbt docs generate to genetrate docs
+WHERE orderid = 1 and name='Sahil'

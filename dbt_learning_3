@@ -1,0 +1,304 @@
+# JSONs 101
+
+```bash
+{
+  "name": "Sahil",
+  "age": 26,
+  "skills": ["Power BI", "SQL"]
+}
+```
+
+**Nested Object**
+
+```bash
+{
+  "company": "Sigmoid",
+  "employee": {
+    "name": "Sahil",
+    "role": "Analytics Manager"
+  }
+}
+```
+
+**List of Objects**
+
+```bash
+{
+  "employees": [
+    {
+      "name": "Sahil",
+      "role": "Manager"
+    },
+    {
+      "name": "Rahul",
+      "role": "Engineer"
+    }
+  ]
+}
+```
+
+**API-style Response**
+
+```bash
+{
+  "status": "success",
+  "data": {
+    "id": 101,
+    "amount": 5000
+  },
+  "message": "Order fetched successfully"
+}
+```
+
+**BI Dataset Structure**
+
+```bash
+{
+  "dashboard": "Sales",
+  "datasets": [
+    {
+      "name": "revenue",
+      "source": "snowflake"
+    },
+    {
+      "name": "customers",
+      "source": "postgres"
+    }
+  ]
+}
+```
+
+**Deep Nested (Real-world)**
+
+```bash
+{
+  "order": {
+    "id": 1001,
+    "customer": {
+      "name": "Sahil",
+      "email": "sahil@email.com"
+    },
+    "items": [
+      {
+        "product": "Laptop",
+        "price": 80000
+      },
+      {
+        "product": "Mouse",
+        "price": 1000
+      }
+    ]
+  }
+}
+```
+=============================
+  # YAML
+
+- Like JSON, XML
+    - No brackets, tags but **spacings ( cleaner )**
+- Keys, Values
+- .yaml or .yml
+
+```sql
+name: "DBT BOOTCAMP"
+country: 'India'
+launch_year: 2026
+is_live: true
+is_completed: false
+students:
+  - Harsha
+  - Ranjit
+  - Hamza
+modules:
+  class1: "Intro"
+  class2: "Installation"
+  class3: "Models"
+```
+
+**Assignment 4: Real-world Config (Docker-style)**
+
+```bash
+app:
+  name: analytics-app
+  version: 1.0
+  ports:
+    - 8080
+    - 443
+```
+
+**Assignment 5: Advanced (Env Config)**
+
+```bash
+database:
+  host: localhost
+  port: 5432
+debug: true
+```
+
+**Assignment 2: Multi-environment Config**
+
+```bash
+environments:
+  dev:
+    db:
+      host: localhost
+    logging: debug
+
+  prod:
+    db:
+      host: prod.db.company.com
+    logging: error
+```
+
+**Assignment 3: Kubernetes-style Deployment**
+
+```bash
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-app
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: analytics-app
+
+  template:
+    metadata:
+      labels:
+        app: analytics-app
+
+    spec:
+      containers:
+        - name: analytics-container
+          image: analytics:v1
+          ports:
+            - containerPort: 8080
+```
+
+**Assignment 4: GitHub Actions Pipeline**
+
+```bash
+name: CI Pipeline
+
+on:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Run script
+        run: python app.py
+```
+
+**Assignment 6: Complex Nested Data (BI-style)**
+
+```bash
+dashboard:
+  name: Sales Dashboard
+
+  datasets:
+    - name: revenue
+      source: snowflake
+      refresh:
+        frequency: daily
+        time: "02:00"
+
+    - name: customers
+      source: postgres
+      refresh:
+        frequency: hourly
+        time: "00:00"
+```
+
+#### dbt examples
+
+**Source Configuration**
+
+```bash
+version: 2
+
+sources:
+  - name: sales_source
+    database: raw
+    schema: sales
+
+    tables:
+      - name: orders
+        freshness:
+          warn_after: {count: 12, period: hour}
+```
+
+**Model + Tests**
+
+```bash
+version: 2
+
+models:
+  - name: stg_orders
+
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+
+      - name: amount
+        tests:
+          - not_null
+```
+
+**Relationships Test (Fact ↔ Dim)**
+
+```bash
+version: 2
+
+models:
+  - name: orders
+
+    columns:
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('customers')
+              field: customer_id
+```
+
+**Documentation + Descriptions**
+
+```bash
+version: 2
+
+models:
+  - name: fct_sales
+    description: "Fact table containing all sales transactions"
+
+    columns:
+      - name: order_id
+        description: "Unique identifier for each order"
+
+      - name: revenue
+        description: "Total revenue from the order"
+```
+
+**Tags + Meta (Advanced Governance)**
+
+```bash
+version: 2
+
+models:
+  - name: fct_finance
+    tags: ["finance"]
+
+    meta:
+      owner: analytics_team
+      priority: high
+```
+  
+  

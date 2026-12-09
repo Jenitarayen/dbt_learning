@@ -1,0 +1,50 @@
+# Edge cases macros
+
+### Playing with Loops
+
+### Detect the ending of loop
+
+```python
+{% set payment_modes = dbt_utils.get_column_values(source("sahil's sources", 'PAYMENT_MODES'), 'PAYMENT_MODE') %}
+SELECT
+{% for i in payment_modes %}
+    SUM(CASE WHEN PAYMENT_MODE='{{ i }}' THEN SALES END) AS {{ i }}_sales
+    {%- if not loop.last %}, {% endif %}
+{% endfor %}
+FROM {{ source("sahil's sources", 'PAYMENT_MODES') }}
+```
+
+### Detect the start of loop
+
+```python
+{% set payment_modes = dbt_utils.get_column_values(source("sahil's sources", 'PAYMENT_MODES'), 'PAYMENT_MODE') %}
+SELECT
+{% for i in payment_modes %}
+    {%- if not loop.first %}, {% endif -%}
+    SUM(CASE WHEN PAYMENT_MODE='{{ i }}' THEN SALES END) AS {{ i }}_sales
+{% endfor %}
+FROM {{ source("sahil's sources", 'PAYMENT_MODES') }}
+```
+
+### Detecting the start of loop
+
+```python
+{% set payment_modes = dbt_utils.get_column_values(source("sahil's sources", 'PAYMENT_MODES'), 'PAYMENT_MODE') %}
+SELECT
+{% for i in payment_modes %}
+    {%- if loop.index > 1 %}, {% endif -%}
+    SUM(CASE WHEN PAYMENT_MODE='{{ i }}' THEN SALES END) AS {{ i }}_sales
+{% endfor %}
+FROM {{ source("sahil's sources", 'PAYMENT_MODES') }}
+```
+### Detect the end of loop
+
+```
+{% set payment_modes = dbt_utils.get_column_values(source("sahil's sources", 'PAYMENT_MODES'), 'PAYMENT_MODE') %}
+SELECT
+{% for i in payment_modes %}
+    SUM(CASE WHEN PAYMENT_MODE='{{ i }}' THEN SALES END) AS {{ i }}_sales
+    {%- if loop.index < loop.length %}, {% endif -%}
+{% endfor %}
+FROM {{ source("sahil's sources", 'PAYMENT_MODES') }}
+```
